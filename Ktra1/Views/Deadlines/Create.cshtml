@@ -1,0 +1,59 @@
+@model Ktra1.Models.Deadline
+
+@{
+    ViewData["Title"] = "Tạo Deadline mới";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h2>➕ Tạo Deadline mới</h2>
+            <hr />
+
+            <form asp-action="Create" method="post" class="needs-validation">
+                <div asp-validation-summary="All" class="alert alert-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="TaskName" class="form-label">Tên công việc <span class="text-danger">*</span></label>
+                    <input asp-for="TaskName" class="form-control" placeholder="VD: Fix bug login" />
+                    <span asp-validation-for="TaskName" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">Mô tả</label>
+                    <textarea asp-for="Description" class="form-control" rows="4" placeholder="Mô tả chi tiết về công việc..."></textarea>
+                    <span asp-validation-for="Description" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="DueDate" class="form-label">Hạn chót <span class="text-danger">*</span></label>
+                    <input asp-for="DueDate" type="datetime-local" class="form-control" />
+                    <span asp-validation-for="DueDate" class="text-danger"></span>
+                    <small class="form-text text-muted">Chọn ngày và giờ hạn chót</small>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Complexity" class="form-label">Độ phức tạp <span class="text-danger">*</span></label>
+                    <select asp-for="Complexity" class="form-select">
+                        <option value="">-- Chọn độ phức tạp --</option>
+                        <option value="1">1️⃣ Dễ ợt</option>
+                        <option value="2">2️⃣ Dễ</option>
+                        <option value="3">3️⃣ Trung bình</option>
+                        <option value="4">4️⃣ Khó</option>
+                        <option value="5">5️⃣ Khóc thét (Sẽ tìm người gánh)</option>
+                    </select>
+                    <span asp-validation-for="Complexity" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <button type="submit" class="btn btn-primary">💾 Tạo Deadline</button>
+                    <a asp-action="Index" class="btn btn-secondary">❌ Hủy</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

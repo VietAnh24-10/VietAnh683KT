@@ -1,0 +1,184 @@
+@model Ktra1.Models.Deadline
+
+@{
+    ViewData["Title"] = "Chi tiết Deadline";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-10 offset-md-1">
+            <h2>👁️ Chi tiết Deadline</h2>
+            <hr />
+
+            @if (TempData["Error"] != null)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    @TempData["Error"]
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            }
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h5>Tên công việc:</h5>
+                            <p class="fs-5 fw-bold">@Model.TaskName</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Độ phức tạp:</h5>
+                            <p>
+                                <span class="badge complexity-badge complexity-@Model.Complexity">
+                                    @GetComplexityLabel(Model.Complexity)
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h5>Hạn chót:</h5>
+                            <p>@Model.DueDate.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Ngày tạo:</h5>
+                            <p>@Model.CreatedDate.ToString("dd/MM/yyyy HH:mm")</p>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <h5>Mô tả:</h5>
+                        <p>@Html.Raw(Model.Description?.Replace("\n", "<br>"))</p>
+                    </div>
+
+                    <div class="mb-3">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">✏️ Chỉnh sửa</a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">🗑️ Xóa</a>
+                        <a asp-action="Index" class="btn btn-secondary">⬅️ Quay lại</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0">👥 Quản lý Phân công</h5>
+                </div>
+                <div class="card-body">
+                    @if (Model.Assignments.Count > 0)
+                    {
+                        <div class="table-responsive mb-4">
+                            <table class="table table-hover">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Người làm</th>
+                                        <th>Trạng thái</th>
+                                        <th>Ghi chú</th>
+                                        <th>Ngày gán</th>
+                                        <th>Hành động</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var assignment in Model.Assignments)
+                                    {
+                                        <tr>
+                                            <td><strong>@assignment.Member?.FullName</strong></td>
+                                            <td>
+                                                <form asp-action="UpdateAssignmentStatus" method="post" style="display:inline;">
+                                                    <input type="hidden" name="assignmentId" value="@assignment.Id" />
+                                                    <input type="hidden" name="deadlineId" value="@Model.Id" />
+                                                    <select name="status" class="form-select form-select-sm" style="width: auto; display: inline-block;" onchange="this.form.submit();">
+                                                        <option value="0" selected="@(assignment.Status == 0)">Chưa làm</option>
+                                                        <option value="1" selected="@(assignment.Status == 1)">Đang làm</option>
+                                                        <option value="2" selected="@(assignment.Status == 2)">Đã nộp</option>
+                                                        <option value="3" selected="@(assignment.Status == 3)">Bỏ cuộc</option>
+                                                    </select>
+                                                </form>
+                                            </td>
+                                            <td>
+                                                @if (!string.IsNullOrEmpty(assignment.Comment))
+                                                {
+                                                    <small class="text-muted">@assignment.Comment</small>
+                                                }
+                                                else
+                                                {
+                                                    <small class="text-muted">-</small>
+                                                }
+                                            </td>
+                                            <td>@assignment.AssignedDate.ToString("dd/MM/yyyy HH:mm")</td>
+                                            <td>
+                                                <form asp-action="RemoveAssignment" method="post" style="display:inline;">
+                                                    <input type="hidden" name="assignmentId" value="@assignment.Id" />
+                                                    <input type="hidden" name="deadlineId" value="@Model.Id" />
+                                                    <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Bạn chắc không?')">❌</button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-4">Chưa có ai được gán cho deadline này.</p>
+                    }
+
+                    <hr />
+
+                    <h6>➕ Thêm thành viên mới</h6>
+                    <form asp-action="AssignMember" method="post" class="row g-3">
+                        <input type="hidden" name="deadlineId" value="@Model.Id" />
+                        
+                        <div class="col-md-6">
+                            <label for="memberId" class="form-label">Chọn thành viên</label>
+                            <select name="memberId" id="memberId" class="form-select" required>
+                                <option value="">-- Chọn --</option>
+                                @foreach (var member in (List<Ktra1.Models.Member>)ViewBag.AllMembers)
+                                {
+                                    var alreadyAssigned = Model.Assignments.Any(a => a.MemberId == member.Id);
+                                    <option value="@member.Id" disabled="@(alreadyAssigned)">
+                                        @member.FullName @(alreadyAssigned ? "[Đã gán]" : "")
+                                    </option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="comment" class="form-label">Ghi chú (không bắt buộc)</label>
+                            <input type="text" name="comment" id="comment" class="form-control" placeholder="VD: Ưu tiên cao..." />
+                        </div>
+
+                        <div class="col-12">
+                            <button type="submit" class="btn btn-success">➕ Gán thành viên</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .complexity-badge {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .complexity-1 { background-color: #28a745; }
+    .complexity-2 { background-color: #20c997; }
+    .complexity-3 { background-color: #ffc107; }
+    .complexity-4 { background-color: #fd7e14; }
+    .complexity-5 { background-color: #dc3545; }
+</style>
+
+@functions {
+    string GetComplexityLabel(int complexity) => complexity switch
+    {
+        1 => "1️⃣ Dễ ợt",
+        2 => "2️⃣ Dễ",
+        3 => "3️⃣ Trung bình",
+        4 => "4️⃣ Khó",
+        5 => "5️⃣ Khóc thét",
+        _ => "?"
+    };
+}

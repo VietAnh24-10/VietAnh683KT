@@ -1,0 +1,94 @@
+@model Ktra1.Models.Member
+
+@{
+    ViewData["Title"] = "Chi tiết thành viên";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8 offset-md-2">
+            <h2>👁️ Chi tiết thành viên</h2>
+            <hr />
+
+            <div class="card">
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h5>Họ tên:</h5>
+                            <p class="fs-5 fw-bold">@Model.FullName</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Vai trò:</h5>
+                            <p>
+                                <span class="badge bg-@(Model.Role == "Leader" ? "danger" : "info")">
+                                    @(Model.Role == "Leader" ? "👑 " : "")@Model.Role
+                                </span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <h5>Email:</h5>
+                            <p><a href="mailto:@Model.Email">@Model.Email</a></p>
+                        </div>
+                        <div class="col-md-6">
+                            <h5>Mức độ hoảng loạn:</h5>
+                            <p>
+                                <div class="progress" style="height: 30px;">
+                                    <div class="progress-bar @GetPanicColor(Model.PanicLevel)" role="progressbar" 
+                                         style="width: @Model.PanicLevel%;" aria-valuenow="@Model.PanicLevel" 
+                                         aria-valuemin="0" aria-valuemax="100">
+                                        @Model.PanicLevel/100
+                                    </div>
+                                </div>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <h5>Số lượng task được gán:</h5>
+                        <p>
+                            <span class="badge bg-secondary fs-5">@Model.Assignments.Count task</span>
+                        </p>
+                    </div>
+
+                    <div class="mb-3">
+                        <h5>Danh sách task:</h5>
+                        @if (Model.Assignments.Count > 0)
+                        {
+                            <ul class="list-group">
+                                @foreach (var assignment in Model.Assignments)
+                                {
+                                    <li class="list-group-item">
+                                        <strong>@assignment.Deadline?.TaskName</strong> - 
+                                        <span class="badge bg-info">@assignment.GetStatusDisplay()</span>
+                                    </li>
+                                }
+                            </ul>
+                        }
+                        else
+                        {
+                            <span class="badge bg-light text-dark">Chưa có task nào</span>
+                        }
+                    </div>
+
+                    <div class="mb-3">
+                        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-warning">✏️ Chỉnh sửa</a>
+                        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">🗑️ Xóa</a>
+                        <a asp-action="Index" class="btn btn-secondary">⬅️ Quay lại</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@functions {
+    string GetPanicColor(int panicLevel)
+    {
+        if (panicLevel < 30) return "bg-success";
+        if (panicLevel < 60) return "bg-warning";
+        return "bg-danger";
+    }
+}

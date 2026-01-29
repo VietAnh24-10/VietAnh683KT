@@ -1,0 +1,81 @@
+@model List<Ktra1.Models.Member>
+
+@{
+    ViewData["Title"] = "Quản lý Thành viên";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h2>👥 Danh sách Thành viên</h2>
+        </div>
+        <div class="col-md-6 text-end">
+            <a asp-action="Create" class="btn btn-primary">➕ Thêm thành viên</a>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            Không có thành viên nào. <a asp-action="Create">Thêm thành viên ngay!</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Họ tên</th>
+                        <th>Email</th>
+                        <th>Mức độ hoảng loạn</th>
+                        <th>Vai trò</th>
+                        <th>Số task</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var member in Model)
+                    {
+                        var panicColor = member.PanicLevel < 30 ? "success" : (member.PanicLevel < 60 ? "warning" : "danger");
+                        var taskCount = member.Assignments.Count(a => a.Status != 3);
+
+                        <tr>
+                            <td><strong>@member.FullName</strong></td>
+                            <td>@member.Email</td>
+                            <td>
+                                <div class="progress" style="height: 20px;">
+                                    <div class="progress-bar bg-@panicColor" role="progressbar" 
+                                         style="width: @member.PanicLevel%;" aria-valuenow="@member.PanicLevel" 
+                                         aria-valuemin="0" aria-valuemax="100">
+                                        @member.PanicLevel/100
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <span class="badge bg-@(member.Role == "Leader" ? "danger" : "info")">
+                                    @(member.Role == "Leader" ? "👑 " : "")@member.Role
+                                </span>
+                            </td>
+                            <td>
+                                @if (taskCount > 0)
+                                {
+                                    <span class="badge bg-secondary">@taskCount</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-light text-dark">Chưa có</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@member.Id" class="btn btn-sm btn-info">👁️</a>
+                                <a asp-action="Edit" asp-route-id="@member.Id" class="btn btn-sm btn-warning">✏️</a>
+                                <a asp-action="Delete" asp-route-id="@member.Id" class="btn btn-sm btn-danger">🗑️</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

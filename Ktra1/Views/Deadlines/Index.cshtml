@@ -1,0 +1,142 @@
+@model List<Ktra1.Models.Deadline>
+
+@{
+    ViewData["Title"] = "Quản lý Deadline";
+}
+
+<div class="container mt-4">
+    <div class="row mb-3">
+        <div class="col-md-6">
+            <h2>📋 Danh sách Deadline</h2>
+        </div>
+        <div class="col-md-6 text-end">
+            <a asp-action="Create" class="btn btn-primary">➕ Thêm Deadline mới</a>
+        </div>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            Không có deadline nào. <a asp-action="Create">Thêm deadline mới ngay!</a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Tên công việc</th>
+                        <th>Hạn chót</th>
+                        <th>Độ phức tạp</th>
+                        <th>Thời gian còn lại</th>
+                        <th>Trạng thái</th>
+                        <th>Hành động</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var deadline in Model)
+                    {
+                        var dueDate = deadline.DueDate;
+                        var now = DateTime.Now;
+                        var timeRemaining = dueDate - now;
+                        var isOverdue = dueDate < now;
+                        var isUrgent = !isOverdue && timeRemaining.TotalHours < 24;
+                        var rowClass = isOverdue ? "deadline-overdue shake" : (isUrgent ? "deadline-urgent" : "");
+
+                        <tr class="deadline-row @rowClass" data-deadline-id="@deadline.Id" data-due-date="@deadline.DueDate.ToString("yyyy-MM-dd HH:mm:ss")">
+                            <td><strong>@deadline.TaskName</strong></td>
+                            <td>@deadline.DueDate.ToString("dd/MM/yyyy HH:mm")</td>
+                            <td>
+                                <span class="badge complexity-badge complexity-@deadline.Complexity">
+                                    @GetComplexityLabel(deadline.Complexity)
+                                </span>
+                            </td>
+                            <td class="countdown">
+                                @if (isOverdue)
+                                {
+                                    <span class="text-danger fw-bold">⏰ Trễ @Math.Abs((int)timeRemaining.TotalHours)h</span>
+                                }
+                                else
+                                {
+                                    <span class="remaining-time">Còn @FormatTimeRemaining(timeRemaining)</span>
+                                }
+                            </td>
+                            <td>
+                                @if (deadline.Assignments.Count > 0)
+                                {
+                                    <span class="badge bg-success">@deadline.Assignments.Count người làm</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning">Chưa gán</span>
+                                }
+                            </td>
+                            <td>
+                                <a asp-action="Details" asp-route-id="@deadline.Id" class="btn btn-sm btn-info">👁️</a>
+                                <a asp-action="Edit" asp-route-id="@deadline.Id" class="btn btn-sm btn-warning">✏️</a>
+                                <a asp-action="Delete" asp-route-id="@deadline.Id" class="btn btn-sm btn-danger">🗑️</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+<style>
+    .deadline-urgent {
+        background-color: #ffe6e6 !important;
+    }
+
+    .deadline-overdue {
+        background-color: #ffcccc !important;
+    }
+
+    .deadline-overdue.shake {
+        animation: shake 0.5s infinite;
+    }
+
+    @@keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-5px); }
+        75% { transform: translateX(5px); }
+    }
+
+    .complexity-badge {
+        font-size: 0.85rem;
+        padding: 0.4rem 0.6rem;
+    }
+
+    .complexity-1 { background-color: #28a745; } /* Dễ ợt - Xanh */
+    .complexity-2 { background-color: #20c997; } /* Dễ - Xanh nhạt */
+    .complexity-3 { background-color: #ffc107; } /* Trung bình - Vàng */
+    .complexity-4 { background-color: #fd7e14; } /* Khó - Cam */
+    .complexity-5 { background-color: #dc3545; } /* Khóc thét - Đỏ */
+
+    .deadline-row {
+        transition: background-color 0.3s ease;
+    }
+</style>
+
+@functions {
+    string GetComplexityLabel(int complexity) => complexity switch
+    {
+        1 => "1️⃣ Dễ ợt",
+        2 => "2️⃣ Dễ",
+        3 => "3️⃣ Trung bình",
+        4 => "4️⃣ Khó",
+        5 => "5️⃣ Khóc thét",
+        _ => "?"
+    };
+
+    string FormatTimeRemaining(TimeSpan ts)
+    {
+        if (ts.TotalDays >= 1)
+            return $"{(int)ts.TotalDays} ngày {ts.Hours}h";
+        if (ts.TotalHours >= 1)
+            return $"{(int)ts.TotalHours}h {ts.Minutes}m";
+        return $"{ts.Minutes}m";
+    }
+}

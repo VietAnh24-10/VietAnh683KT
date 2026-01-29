@@ -1,0 +1,98 @@
+﻿@{
+    ViewData["Title"] = "Về Hệ thống DPS";
+}
+
+<div class="container mt-4">
+    <h2>ℹ️ Về Hệ thống DPS</h2>
+    <hr />
+
+    <div class="row">
+        <div class="col-md-8">
+            <h3>🚀 Hệ thống Quản lý Deadline Phobia</h3>
+            <p>
+                <strong>DPS (Deadline Phobia System)</strong> là một ứng dụng web quản lý deadline được phát triển
+                nhằm giúp các thành viên dự án có thể:
+            </p>
+
+            <ul>
+                <li>📋 Quản lý các deadline và công việc một cách hiệu quả</li>
+                <li>👥 Theo dõi các thành viên trong dự án</li>
+                <li>📊 Xem thống kê về tiến độ công việc</li>
+                <li>🎯 Tự động phân công công việc dựa trên độ phức tạp và mức độ hoảng loạn</li>
+            </ul>
+
+            <h4 class="mt-4">✨ Các tính năng chính</h4>
+            <div class="card">
+                <div class="card-body">
+                    <h5>1. Quản lý Deadline</h5>
+                    <p>Tạo, chỉnh sửa, xóa và xem chi tiết các deadline. Hệ thống sẽ tự động cảnh báo khi deadline sắp đến hoặc đã quá hạn.</p>
+
+                    <h5 class="mt-3">2. Triệu hồi Team Gánh</h5>
+                    <p>Khi có deadline phức tạp (Complexity = 5), hệ thống sẽ tự động tìm và gán cho người thành viên có mức độ hoảng loạn thấp nhất và ít task nhất.</p>
+
+                    <h5 class="mt-3">3. Giao diện "Rung chuyển"</h5>
+                    <p>Deadline sắp đến (< 24h) sẽ được tô màu đỏ nhạt. Deadline đã trễ sẽ rung liên tục để nhắc nhở.</p>
+
+                    <h5 class="mt-3">4. Báo cáo & Thống kê</h5>
+                    <p>Xem top 3 thành viên "Gánh team" (hoàn thành nhiều nhất) và top 3 "Bom mìn" (bỏ cuộc nhiều nhất).</p>
+                </div>
+            </div>
+
+            <h4 class="mt-4">👨‍💻 Thông tin Phát triển</h4>
+            <table class="table table-bordered">
+                <tr>
+                    <td><strong>Tên SV:</strong></td>
+                    <td>Đặng Việt Anh</td>
+                </tr>
+                <tr>
+                    <td><strong>MSSV:</strong></td>
+                    <td>1871020683</td>
+                </tr>
+                <tr>
+                    <td><strong>Công nghệ:</strong></td>
+                    <td>ASP.NET Core MVC, Entity Framework Core, SQL Server</td>
+                </tr>
+                <tr>
+                    <td><strong>Database:</strong></td>
+                    <td>ktra1 (Tables: 683_Members, 683_Deadlines, 683_Assignments)</td>
+                </tr>
+            </table>
+
+            <h4 class="mt-4">📱 Hướng dẫn sử dụng</h4>
+            <ol>
+                <li><strong>Tạo Deadline:</strong> Vào mục Deadlines → Thêm Deadline mới → Điền thông tin</li>
+                <li><strong>Quản lý Thành viên:</strong> Vào mục Thành viên → Xem/Thêm/Sửa/Xóa</li>
+                <li><strong>Xem Thống kê:</strong> Vào mục Thống kê để xem báo cáo</li>
+                <li><strong>Phân công:</strong> Hệ thống tự động gán công việc khi tạo deadline Complexity = 5</li>
+            </ol>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-header bg-primary text-white">
+                    <h5>📌 Quick Links</h5>
+                </div>
+                <div class="card-body">
+                    <a href="/Deadlines" class="btn btn-outline-primary btn-sm w-100 mb-2">📋 Deadlines</a>
+                    <a href="/Members" class="btn btn-outline-primary btn-sm w-100 mb-2">👥 Thành viên</a>
+                    <a href="/Statistics" class="btn btn-outline-primary btn-sm w-100">📊 Thống kê</a>
+                </div>
+            </div>
+
+            <div class="card mt-3">
+                <div class="card-header bg-success text-white">
+                    <h5>🎓 Hệ thống DPS</h5>
+                </div>
+                <div class="card-body small">
+                    <p><strong>Phiên bản:</strong> 1.0.0</p>
+                    <p><strong>Năm:</strong> 2026</p>
+                    <p><strong>Mục đích:</strong> Bài kiểm tra môn Lập trình ứng dụng Backend</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-4">
+        <a href="/" class="btn btn-secondary">⬅️ Quay lại</a>
+    </div>
+</div>
